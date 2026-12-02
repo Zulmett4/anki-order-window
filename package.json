@@ -1,0 +1,15 @@
+{
+  "name": "anki-order-window",
+  "version": "1.0.0",
+  "description": "Local window to change dsh-anki deck-config card ordering and daily limits, with automatic backup.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "node -e \"console.log('Windows: run open.cmd instead')\"",
+    "patch": "node patch-anki-ui.mjs",
+    "package": "powershell -NoProfile -Command \"Compress-Archive -Path './*' -DestinationPath ./dist/anki-order-window-1.0.0.zip -Force\""
+  },
+  "keywords": ["anki", "dsh", "deck-config", "fsrs", "ordering"],
+  "os": ["win32"],
+  "files": ["server.py", "index.html", "open.cmd", "launch.ps1", "install.ps1", "uninstall.ps1", "patch-anki-ui.mjs", "README.md", "LICENSE"]
+}

@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>知识点出现顺序 · dsh-anki</title>
+<style>
+  :root {
+    --bg: #0e1014;
+    --panel: #171a21;
+    --panel-2: #1e222b;
+    --line: #2a2f3a;
+    --text: #e9ecf2;
+    --muted: #98a1b0;
+    --accent: #7c5cff;
+    --accent-2: #a78bfa;
+    --ok: #3ddc97;
+    --warn: #ffcc66;
+    --err: #ff6b6b;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(1200px 600px at 20% -10%, #1b1833 0%, var(--bg) 55%);
+    color: var(--text);
+    font: 14px/1.55 system-ui, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 28px 20px 56px; }
+  header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+  h1 { font-size: 20px; margin: 0; letter-spacing: .3px; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .pill {
+    margin-left: auto; font-size: 12px; color: var(--muted);
+    border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px;
+  }
+  .card {
+    background: linear-gradient(180deg, var(--panel), var(--panel-2));
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-top: 16px;
+  }
+  .card h2 { font-size: 14px; margin: 0 0 4px; letter-spacing: .2px; }
+  .hint { color: var(--muted); font-size: 12px; margin: 0 0 12px; }
+  .field { display: grid; grid-template-columns: 132px 1fr; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .field > label { color: var(--muted); font-size: 13px; }
+  select, input[type="number"] {
+    width: 100%; min-height: 38px; padding: 8px 10px; border-radius: 10px;
+    border: 1px solid var(--line); background: #12151b; color: var(--text);
+    font: inherit;
+  }
+  select:focus-visible, input:focus-visible, button:focus-visible {
+    outline: 2px solid var(--accent-2); outline-offset: 1px;
+  }
+  .desc { grid-column: 2; color: var(--muted); font-size: 12px; margin-top: -6px; }
+  .row { display: flex; gap: 16px; flex-wrap: wrap; }
+  .row .field { flex: 1 1 260px; grid-template-columns: 110px 1fr; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+  button {
+    font: inherit; cursor: pointer; border-radius: 10px; padding: 10px 16px;
+    border: 1px solid var(--line); background: #1b1f28; color: var(--text);
+    transition: transform .06s ease, border-color .15s ease, background .15s ease;
+  }
+  button:hover { border-color: #3a4150; background: #212734; }
+  button:active { transform: translateY(1px); }
+  button.primary {
+    background: linear-gradient(180deg, #8a6bff, #6a4aef); border-color: #7c5cff; color: #fff; font-weight: 600;
+  }
+  button.primary:hover { background: linear-gradient(180deg, #9579ff, #7455f5); }
+  button:disabled { opacity: .55; cursor: progress; }
+  .status { margin-top: 14px; font-size: 13px; color: var(--muted); min-height: 20px; }
+  .status.ok { color: var(--ok); }
+  .status.err { color: var(--err); }
+  .status.warn { color: var(--warn); }
+  .note {
+    margin-top: 18px; font-size: 12px; color: var(--muted);
+    border-top: 1px dashed var(--line); padding-top: 12px;
+  }
+  .note code { color: #cdd3df; background: #12151b; padding: 1px 5px; border-radius: 5px; }
+  .decks { color: var(--muted); font-size: 12px; margin-top: 2px; overflow-wrap: anywhere; }
+  .badge { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; margin-left: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>知识点出现顺序</h1>
+    <span class="sub">dsh-anki 私有牌库 · 排序控制台</span>
+    <span class="pill" id="deckTotal">— 张牌组</span>
+  </header>
+
+  <div class="card">
+    <h2>生效范围</h2>
+    <p class="hint">Anki 的排序是按「牌组配置」生效的；这里列出当前牌库里的全部配置。</p>
+    <div class="field">
+      <label for="config">牌组配置</label>
+      <select id="config" aria-describedby="configDesc"></select>
+      <span class="desc" id="configDesc"></span>
+    </div>
+    <div class="decks" id="configDecks"></div>
+  </div>
+
+  <div class="card">
+    <h2>新卡出现顺序</h2>
+    <p class="hint">决定未学过的知识点按什么顺序进入队列，也就是「第一天先见到哪些」。</p>
+    <div class="field">
+      <label for="gather">收集顺序</label>
+      <select id="gather"></select>
+      <span class="desc" id="gatherDesc"></span>
+    </div>
+    <div class="field">
+      <label for="sort">排序方式</label>
+      <select id="sort"></select>
+      <span class="desc" id="sortDesc"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>复习出现顺序</h2>
+    <p class="hint">决定已学知识点在复习时按什么顺序翻出来。</p>
+    <div class="field">
+      <label for="review">复习顺序</label>
+      <select id="review"></select>
+      <span class="desc" id="reviewDesc"></span>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="newPerDay">新卡 / 天</label>
+        <input id="newPerDay" type="number" min="0" max="99999" step="1" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label for="revPerDay">复习上限 / 天</label>
+        <input id="revPerDay" type="number" min="0" max="99999" step="1" inputmode="numeric">
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="primary" id="apply">应用修改</button>
+    <button id="defaults">恢复 Anki 默认</button>
+    <button id="reload">重新读取</button>
+  </div>
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+
+  <p class="note">
+    应用前会自动备份牌库到 <code>anki-workspace\backups\order-window-*.anki2</code>。<br>
+    读写期间会短暂停止 dsh-anki 的后台 worker（<code>runtime\python.exe</code>），页面下次操作时它会自动重启，无需手动处理。<br>
+    「收集顺序 / 排序方式」只影响新卡；「复习顺序」只影响复习卡；每日上限同时写入该配置。
+  </p>
+</div>
+
+<script>
+const OPTION_KEYS = { gather: "newGatherPriority", sort: "newSortOrder", review: "reviewOrder" };
+const els = {
+  config: document.getElementById("config"),
+  configDecks: document.getElementById("configDecks"),
+  gather: document.getElementById("gather"),
+  sort: document.getElementById("sort"),
+  review: document.getElementById("review"),
+  newPerDay: document.getElementById("newPerDay"),
+  revPerDay: document.getElementById("revPerDay"),
+  status: document.getElementById("status"),
+  deckTotal: document.getElementById("deckTotal"),
+};
+let state = null;
+
+function setStatus(text, kind) {
+  els.status.textContent = text || "";
+  els.status.className = "status" + (kind ? " " + kind : "");
+}
+
+function fillSelect(select, options, current) {
+  select.innerHTML = "";
+  for (const [value, label] of options) {
+    const opt = document.createElement("option");
+    opt.value = String(value);
+    opt.textContent = label;
+    select.appendChild(opt);
+  }
+  select.value = String(current);
+}
+
+function currentConfig() {
+  const id = Number(els.config.value);
+  return state && state.configs.find((c) => c.id === id);
+}
+
+const DESC = {
+  newGatherPriority: {
+    0: "按牌组顺序逐个牌组抽卡，同一笔记的卡片挨在一起。",
+    1: "位置值小的卡片先出现；改位置即可控制先后。",
+    2: "位置值大的卡片先出现。",
+    5: "先按牌组顺序，但每个牌组内部随机挑笔记。",
+    3: "整个范围随机挑笔记，同一笔记的卡片仍相邻。",
+    4: "每张卡独立随机，不分笔记。",
+  },
+  newSortOrder: {
+    0: "抽出来后按模板序号排列，同一笔记的卡片相邻。",
+    1: "不额外排序，保持抽出来的原始顺序。",
+    2: "先按模板序号，同模板内随机。",
+    3: "笔记整体随机，笔记内按模板顺序。",
+    4: "完全随机，不保证同笔记相邻。",
+  },
+  reviewOrder: {
+    0: "最早到期的先出现，最常见的默认。",
+    1: "同一天到期的卡里按牌组分组。",
+    2: "先按牌组，再按到期时间。",
+    3: "间隔短的先复习，间隔长的靠后。",
+    4: "间隔长的先复习。",
+    5: "简单的卡先出现。",
+    6: "难的卡先出现。",
+    7: "FSRS：记忆越模糊的越先出现。",
+    11: "FSRS：记忆越牢的越先出现。",
+    12: "按相对逾期程度排序。",
+    8: "完全随机。",
+    9: "按卡片加入牌库的顺序。",
+    10: "按加入顺序倒序。",
+  },
+};
+
+function describe(selectId, descId, key) {
+  const el = document.getElementById(selectId);
+  const desc = document.getElementById(descId);
+  desc.textContent = (DESC[key] || {})[el.value] || "";
+}
+
+function renderConfigList() {
+  els.config.innerHTML = "";
+  for (const conf of state.configs) {
+    const opt = document.createElement("option");
+    opt.value = String(conf.id);
+    opt.textContent = `${conf.name}（${conf.decks.length} 个牌组）`;
+    els.config.appendChild(opt);
+  }
+  renderConfigDetail();
+}
+
+function renderConfigDetail() {
+  const conf = currentConfig();
+  if (!conf) return;
+  els.configDecks.textContent = conf.decks.length
+    ? `使用此配置的牌组（${conf.decks.length}）：` + [...conf.decks].sort((a, b) => a.localeCompare(b, "zh")).join(" · ")
+    : "没有牌组使用此配置";
+  fillSelect(els.gather, state.options.newGatherPriority, conf.newGatherPriority);
+  fillSelect(els.sort, state.options.newSortOrder, conf.newSortOrder);
+  fillSelect(els.review, state.options.reviewOrder, conf.reviewOrder);
+  els.newPerDay.value = conf.newPerDay;
+  els.revPerDay.value = conf.revPerDay;
+  describe("gather", "gatherDesc", "newGatherPriority");
+  describe("sort", "sortDesc", "newSortOrder");
+  describe("review", "reviewDesc", "reviewOrder");
+}
+
+function applyState(payload) {
+  state = payload;
+  const total = state.configs.reduce((n, c) => n + c.decks.length, 0);
+  els.deckTotal.textContent = `${total} 个牌组`;
+  renderConfigList();
+}
+
+async function request(url, options) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 60000);
+  try {
+    return await fetch(url, { cache: "no-store", signal: ctl.signal, ...options });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function explain(err) {
+  const msg = String(err && err.message ? err.message : err);
+  if (msg.includes("牌库被占用")) {
+    return msg + "（可关掉 DSH 的 Anki 页面后点「重新读取」）";
+  }
+  if (err && err.name === "AbortError") return "等待超时，牌库可能仍被占用，请点「重新读取」";
+  return msg;
+}
+
+async function load(showToast) {
+  setStatus("读取中…（同时会暂停 dsh-anki 后台 worker）");
+  try {
+    const res = await request("/api/state");
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || res.statusText);
+    applyState(data);
+    setStatus(showToast ? "已读取当前设置" : "", showToast ? "ok" : "");
+  } catch (err) {
+    setStatus("读取失败：" + explain(err), "err");
+  }
+}
+
+async function apply(body, okText) {
+  setStatus("写入中…");
+  const buttons = document.querySelectorAll("button");
+  buttons.forEach((b) => (b.disabled = true));
+  try {
+    const res = await request("/api/apply", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || res.statusText);
+    applyState(data.state);
+    const names = data.changed.map((c) => c.name).join("、");
+    setStatus(`${okText}：${names}。已备份 ${data.backup.split("\\").pop()}`, "ok");
+  } catch (err) {
+    setStatus("写入失败：" + explain(err), "err");
+  } finally {
+    buttons.forEach((b) => (b.disabled = false));
+  }
+}
+
+document.getElementById("apply").addEventListener("click", () => {
+  const conf = currentConfig();
+  if (!conf) return;
+  apply({
+    configId: conf.id,
+    newGatherPriority: Number(els.gather.value),
+    newSortOrder: Number(els.sort.value),
+    reviewOrder: Number(els.review.value),
+    newPerDay: Number(els.newPerDay.value),
+    revPerDay: Number(els.revPerDay.value),
+  }, "已应用");
+});
+
+document.getElementById("defaults").addEventListener("click", () => {
+  const conf = currentConfig();
+  if (!conf) return;
+  apply({ configId: conf.id, ...state.defaults }, "已恢复默认排序");
+});
+
+document.getElementById("reload").addEventListener("click", () => load(true));
+els.config.addEventListener("change", renderConfigDetail);
+["gather", "sort", "review"].forEach((key) => {
+  const descId = key + "Desc";
+  els[key].addEventListener("change", () => describe(key, descId, OPTION_KEYS_TO_OPTIONS[key]));
+});
+const OPTION_KEYS_TO_OPTIONS = {
+  gather: "newGatherPriority",
+  sort: "newSortOrder",
+  review: "reviewOrder",
+};
+
+load(false);
+</script>
+</body>
+</html>
